@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClaimMate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Business Claims Workspace</p>
+        <h1>Upload bills, sort claims, export everything cleanly.</h1>
+        <p class="hero-copy">
+          ClaimMate helps you organize scanned receipts and PDFs into claims, extract the important fields,
+          preview every document, and export both summaries and attachments in the exact order you need.
+        </p>
+      </div>
+      <div class="hero-card">
+        <div class="metric"><span>Total claims</span><strong id="claimsCount">0</strong></div>
+        <div class="metric"><span>Total items</span><strong id="itemsCount">0</strong></div>
+        <div class="metric"><span>Grand total</span><strong id="grandTotal">0.00</strong></div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls-panel">
+        <div>
+          <div class="panel-header">
+            <div><p class="section-label">Step 1</p><h2>Create claim</h2></div>
+          </div>
+          <form id="claimForm" class="claim-form">
+            <label>Claim name<input id="claimNameInput" type="text" placeholder="e.g. April Bangalore trip" required></label>
+            <label>Notes<textarea id="claimNotesInput" rows="3" placeholder="Optional trip notes, project code, approver..."></textarea></label>
+            <button type="submit" class="primary-btn">Create claim</button>
+          </form>
+        </div>
+        <div class="uploader">
+          <div><p class="section-label">Step 2</p><h2>Add receipts</h2><p class="muted">Images and PDFs are processed in the browser. Extracted details stay editable.</p></div>
+          <label>Choose claim<select id="claimSelect"></select></label>
+          <label class="file-dropzone">
+            <input id="fileInput" type="file" accept="image/*,.pdf" multiple>
+            <span>Drop scanned photos or PDFs here, or click to browse</span>
+          </label>
+          <div class="processing-row">
+            <progress id="progressBar" value="0" max="100"></progress>
+            <span id="progressText">No files processing</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel summary-panel">
+        <div class="panel-header">
+          <div><p class="section-label">Summary</p><h2>Claims overview</h2></div>
+        </div>
+        <div id="claimsSummary" class="claims-summary empty-state">Create your first claim to see totals and export options.</div>
+      </section>
+
+      <section class="panel claims-panel">
+        <div class="panel-header">
+          <div><p class="section-label">Claims</p><h2>Review, reorder, preview, export</h2></div>
+        </div>
+        <div id="claimsContainer" class="claims-container empty-state">No claims yet. Start by creating a claim and uploading receipts.</div>
+      </section>
+    </main>
+  </div>
+
+  <template id="claimCardTemplate">
+    <article class="claim-card">
+      <div class="claim-card-header">
+        <div><h3 class="claim-title"></h3><p class="claim-meta"></p></div>
+        <div class="actions">
+          <button class="secondary-btn sort-btn">Sort by date</button>
+          <button class="secondary-btn export-claim-btn">Claim Details Excel</button>
+          <button class="secondary-btn export-files-btn">Merged Claim PDF</button>
+        </div>
+      </div>
+      <div class="claim-grid">
+        <div class="items-column">
+          <div class="items-table-header">
+            <span>Item</span><span>Date</span><span>Amount</span><span>Category</span><span>Actions</span>
+          </div>
+          <div class="items-list"></div>
+        </div>
+        <aside class="preview-panel">
+          <h4>Preview</h4>
+          <div class="preview-frame empty-state">Choose an item to preview it here.</div>
+        </aside>
+      </div>
+    </article>
+  </template>
+
+  <template id="itemRowTemplate">
+    <div class="item-row" draggable="true">
+      <div class="item-main"><strong class="file-name"></strong><span class="item-snippet"></span></div>
+      <label><span class="sr-only">Date</span><input class="date-input" type="date"></label>
+      <label><span class="sr-only">Amount</span><input class="amount-input" type="number" step="0.01" min="0"></label>
+      <label><span class="sr-only">Category</span><select class="category-input"></select></label>
+      <div class="row-actions">
+        <span class="save-indicator"></span>
+        <button class="ghost-btn edit-btn">Edit</button>
+        <button class="ghost-btn save-btn">Save</button>
+        <button class="ghost-btn cancel-btn">Cancel</button>
+        <button class="ghost-btn preview-btn">Preview</button>
+        <button class="ghost-btn remove-btn">Remove</button>
+      </div>
+    </div>
+  </template>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
